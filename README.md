@@ -1,4 +1,9 @@
 # Difek
+------------------------------------------------------------------------------
+
+<p align="center">
+  <img src="docs/difek_logo.png" alt="difek logo" width="500">
+</p>
 
 Difek is a native Android application designed to solve selected ordinary and partial differential equations, providing step-by-step analytical solutions through an intuitive user interface.
 
