@@ -34,8 +34,8 @@ jobs:
           packages: 'platform-tools'
           log-accepted-android-sdk-licenses: false
 
-      - name: Install Android SDK platform
-        run: sdkmanager "platforms;android-37"
+      - name: List available Android SDK packages
+        run: sdkmanager --list --channel=3
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
