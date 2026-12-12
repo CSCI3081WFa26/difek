@@ -30,7 +30,7 @@ Developed as part of the CSCI 3081W — Program Design and Development course at
 
 ## Documentation
 
-- [Mathematical Engine](docs/mathematical-engine.md) — Architecture, supported equations, testing, design decisions, and limitations.
+- [Mathematical Engine](docs/math_engine.md) — Architecture, supported equations, testing, design decisions, and limitations.
 
 ## Development Status
 
