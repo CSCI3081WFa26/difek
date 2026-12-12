@@ -1,0 +1,18 @@
+# IDE configuration
+.idea/
+.vscode/
+*.iml
+
+# Kotlin caches
+.kotlin/
+
+# Signing keys and credentials
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
+# Operating system files
+.DS_Store
+Thumbs.db
