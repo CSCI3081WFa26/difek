@@ -28,6 +28,10 @@ Developed as part of the CSCI 3081W — Program Design and Development course at
 - **Testing:** JUnit and Espresso
 - **Continuous integration:** GitHub Actions
 
+## Documentation
+
+- [Mathematical Engine](docs/mathematical-engine.md) — Architecture, supported equations, testing, design decisions, and limitations.
+
 ## Development Status
 
 This project is currently under initial development. Features, documentation, and automated tests will be introduced incrementally.
