@@ -2,6 +2,7 @@ package com.alejandropenaloza.difek.solver
 
 import com.alejandropenaloza.difek.model.EquationType
 import com.alejandropenaloza.difek.model.Solution
+import com.alejandropenaloza.difek.util.MathFormatter
 
 /**
  * Solves first-order linear transport equations with constant
@@ -28,25 +29,30 @@ class TransportSolver : EquationSolver {
             "The coefficient must be finite."
         }
 
-        val equation = "u_t + ($c)u_x = 0"
+        val differentialExpression =
+            "u_t" + MathFormatter.formatSignedTerm(c, "u_x")
+
+        val equation = "$differentialExpression = 0"
+
+        val characteristicPosition =
+            "x0" + MathFormatter.formatSignedTerm(c, "t")
+
+        val initialPosition =
+            "x" + MathFormatter.formatSignedTerm(-c, "t")
 
         val steps = listOf(
             "Apply the method of characteristics.",
-            "dx/dt = $c",
-            "du/dt = u_t + ($c)u_x = 0",
+            "dx/dt = ${MathFormatter.formatNumber(c)}",
+            "du/dt = $differentialExpression = 0",
             "Integrate the characteristic equation.",
-            "x = ($c)t + x0",
+            "x = $characteristicPosition",
             "Solve for the initial characteristic position.",
-            "x0 = x - ($c)t",
+            "x0 = $initialPosition",
             "The solution remains constant along characteristics.",
             "Construct the general solution."
         )
 
-        val result = when {
-            c > 0.0 -> "u(t,x) = f(x - ${c}t)"
-            c < 0.0 -> "u(t,x) = f(x + ${-c}t)"
-            else -> "u(t,x) = f(x)"
-        }
+        val result = "u(t,x) = f($initialPosition)"
 
         return Solution(
             equationType = equationType,
