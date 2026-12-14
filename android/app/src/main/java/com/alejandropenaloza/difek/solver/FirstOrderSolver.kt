@@ -2,6 +2,8 @@ package com.alejandropenaloza.difek.solver
 
 import com.alejandropenaloza.difek.model.EquationType
 import com.alejandropenaloza.difek.model.Solution
+import com.alejandropenaloza.difek.util.MathFormatter
+
 
 /**
  * Solves first-order homogeneous linear differential equations
@@ -14,7 +16,7 @@ class FirstOrderSolver : EquationSolver {
     /**
      * Solves y' + ay = 0.
      *
-     * @param coefficients A list containing the coefficient a.
+     * @param coefficients A list containing coefficient a.
      * @return The general solution and intermediate steps.
      */
     override fun solve(coefficients: List<Double>): Solution {
@@ -28,24 +30,41 @@ class FirstOrderSolver : EquationSolver {
             "The coefficient must be finite."
         }
 
-        val equation = "y' + ($a)y = 0"
+        val equation = "y'" +
+                MathFormatter.formatSignedTerm(a, "y") +
+                " = 0"
+
+        if (a == 0.0) {
+            return Solution(
+                equationType = equationType,
+                equation = equation,
+                steps = listOf(
+                    "The coefficient a is zero.",
+                    "dy/dx = 0",
+                    "Integrate both sides.",
+                    "y(x) = C"
+                ),
+                result = "y(x) = C"
+            )
+        }
+
+        val derivativeTerm = MathFormatter.formatTerm(-a, "y")
+        val differentialTerm = MathFormatter.formatTerm(-a, "dx")
+        val integratedTerm = MathFormatter.formatTerm(-a, "x")
+        val exponentialFactor = MathFormatter.formatExponentialFactor(-a)
 
         val steps = listOf(
             "Rearrange the differential equation.",
-            "dy/dx = (${-a})y",
+            "dy/dx = $derivativeTerm",
             "For nonzero solutions, separate the variables.",
-            "dy/y = (${-a}) dx",
+            "dy/y = $differentialTerm",
             "Integrate both sides.",
-            "ln|y| = (${-a})x + C1",
+            "ln|y| = $integratedTerm + C1",
             "Exponentiate and absorb constants.",
             "Include the zero solution by allowing C = 0."
         )
 
-        val result = if (a == 0.0) {
-            "y(x) = C"
-        } else {
-            "y(x) = Ce^((${-a})x)"
-        }
+        val result = "y(x) = C$exponentialFactor"
 
         return Solution(
             equationType = equationType,
