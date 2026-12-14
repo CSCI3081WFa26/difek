@@ -1,24 +1,30 @@
 package com.alejandropenaloza.difek.ui
 
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.inputmethod.InputMethodManager
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ScrollView
 import android.widget.TextView
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import android.graphics.Rect
 import com.alejandropenaloza.difek.R
 import com.alejandropenaloza.difek.model.EquationType
 import com.google.android.material.textfield.TextInputLayout
 import com.alejandropenaloza.difek.model.Solution
 import com.alejandropenaloza.difek.solver.EquationSolver
 import com.alejandropenaloza.difek.solver.FirstOrderSolver
-import com.alejandropenaloza.difek.util.InputValidator
 import com.alejandropenaloza.difek.solver.SecondOrderSolver
+import com.alejandropenaloza.difek.util.InputValidator
+import com.alejandropenaloza.difek.util.SolutionHTMLBuilder
 import com.alejandropenaloza.difek.solver.TransportSolver
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -59,6 +65,8 @@ class SolverActivity : AppCompatActivity() {
 
             insets
         }
+
+        configureSolutionWebView()
 
         val selectedType = intent.getStringExtra(EXTRA_EQUATION_TYPE)
 
@@ -275,17 +283,41 @@ class SolverActivity : AppCompatActivity() {
     }
 
     /**
-     * Displays the mathematical procedure and final solution.
+     * Displays a mathematical solution using locally rendered
+     * HTML and LaTeX.
      */
     private fun displaySolution(solution: Solution) {
-        findViewById<TextView>(R.id.solutionSteps).text =
-            solution.steps.joinToString(separator = "\n\n")
+        val webView = findViewById<WebView>(R.id.solutionWebView)
 
-        findViewById<TextView>(R.id.solutionResult).text =
-            solution.result
+        val solutionSteps =
+            findViewById<TextView>(R.id.solutionSteps)
 
-        findViewById<View>(R.id.resultContainer).visibility =
-            View.VISIBLE
+        val solutionResult =
+            findViewById<TextView>(R.id.solutionResult)
+
+        val resultContainer =
+            findViewById<View>(R.id.resultContainer)
+
+        // Retain the plain-text representation.
+        solutionSteps.text = solution.steps.joinToString("\n\n")
+        solutionResult.text = solution.result
+
+        // Hide the plain-text presentation.
+        solutionSteps.visibility = View.GONE
+        resultContainer.visibility = View.GONE
+
+        // Construct and display the typeset solution.
+        val html = SolutionHTMLBuilder.build(solution)
+
+        webView.visibility = View.VISIBLE
+
+        webView.loadDataWithBaseURL(
+            "file:///android_asset/",
+            html,
+            "text/html",
+            "UTF-8",
+            null
+        )
     }
 
     /**
@@ -299,6 +331,15 @@ class SolverActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.resultContainer).visibility =
             View.GONE
+
+        val webView = findViewById<WebView>(R.id.solutionWebView)
+
+        webView.stopLoading()
+        webView.loadUrl("about:blank")
+        webView.visibility = View.GONE
+
+        findViewById<TextView>(R.id.solutionSteps).visibility =
+            View.VISIBLE
     }
 
     /**
@@ -412,5 +453,55 @@ class SolverActivity : AppCompatActivity() {
 
             scrollView.smoothScrollTo(0, rectangle.top)
         }
+    }
+
+    /**
+     * Configures the WebView for offline mathematical rendering.
+     *
+     * JavaScript is enabled exclusively for the locally bundled
+     * KaTeX rendering library.
+     */
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configureSolutionWebView() {
+        val webView = findViewById<WebView>(R.id.solutionWebView)
+
+        webView.setBackgroundColor(Color.TRANSPARENT)
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            blockNetworkLoads = true
+            domStorageEnabled = false
+            setSupportZoom(false)
+            builtInZoomControls = false
+            displayZoomControls = false
+        }
+
+        webView.webViewClient = object : WebViewClient() {
+
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest
+            ): Boolean {
+                return true
+            }
+        }
+
+        webView.isVerticalScrollBarEnabled = false
+        webView.isHorizontalScrollBarEnabled = false
+    }
+
+    override fun onDestroy() {
+        val webView = findViewById<WebView>(R.id.solutionWebView)
+
+        webView.stopLoading()
+
+        (webView.parent as? android.view.ViewGroup)
+            ?.removeView(webView)
+
+        webView.destroy()
+
+        super.onDestroy()
     }
 }
