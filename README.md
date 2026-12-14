@@ -1,4 +1,4 @@
-# Difek
+# difek
 ------------------------------------------------------------------------------
 
 <p align="center">
@@ -16,17 +16,19 @@ Developed as part of the CSCI 3081W — Program Design and Development course at
 - First-order homogeneous linear ODE solver using separation of variables.
 - Second-order homogeneous linear ODE solver using the characteristic equation.
 - Transport equation solver using the method of characteristics.
-- Step-by-step mathematical solutions.
+- Step-by-step mathematical solutions with simplified expressions.
+- LaTeX-based mathematical typesetting using locally bundled KaTeX assets.
+- Offline mathematical computation and rendering.
 - Reusable solver interface with equation-specific coefficient inputs.
 - Numerical input validation and persistent error feedback.
 - Custom application branding, splash screen, and dark Material Design interface.
-- Local unit testing and automated continuous integration.
 
 
 ## Technology Stack
 
 - Language: Kotlin
 - User interface: Android Views and XML
+- Mathematical rendering: KaTeX and Android WebView
 - Development environment: Android Studio
 - Build system: Gradle
 - Testing: JUnit and Espresso
@@ -35,7 +37,7 @@ Developed as part of the CSCI 3081W — Program Design and Development course at
 
 ## Project Structure
 
-```text
+```
 difek/
 ├── .github/
 │   └── workflows/
@@ -44,6 +46,13 @@ difek/
 │   ├── app/
 │   │   ├── src/
 │   │   │   ├── main/
+│   │   │   │   ├── assets/
+│   │   │   │   │   └── katex/
+│   │   │   │   │       ├── fonts/
+│   │   │   │   │       ├── katex.min.css
+│   │   │   │   │       ├── katex.min.js
+│   │   │   │   │       ├── LICENSE
+│   │   │   │   │       └── README.md
 │   │   │   │   ├── java/com/alejandropenaloza/difek/
 │   │   │   │   │   ├── model/
 │   │   │   │   │   │   ├── EquationType.kt
@@ -57,7 +66,9 @@ difek/
 │   │   │   │   │   │   └── SolverActivity.kt
 │   │   │   │   │   ├── util/
 │   │   │   │   │   │   ├── InputValidator.kt
-│   │   │   │   │   │   └── MathFormatter.kt
+│   │   │   │   │   │   ├── MathFormatter.kt
+│   │   │   │   │   │   ├── MathRenderer.kt
+│   │   │   │   │   │   └── SolutionHTMLBuilder.kt
 │   │   │   │   │   └── MainActivity.kt
 │   │   │   │   ├── res/
 │   │   │   │   │   ├── drawable-nodpi/
@@ -76,7 +87,9 @@ difek/
 │   │   │   │       │   └── TransportSolverTest.kt
 │   │   │   │       └── util/
 │   │   │   │           ├── InputValidatorTest.kt
-│   │   │   │           └── MathFormatterTest.kt
+│   │   │   │           ├── MathFormatterTest.kt
+│   │   │   │           ├── MathRendererTest.kt
+│   │   │   │           └── SolutionHTMLBuilderTest.kt
 │   │   │   └── androidTest/
 │   │   └── build.gradle.kts
 │   ├── gradle/
@@ -101,8 +114,11 @@ and omits some generated Android resources and configuration files.
 
 - `.github/workflows/` — Continuous integration configuration.
 - `android/` — Native Android application and Gradle build configuration.
+- `assets/` — Locally bundled KaTeX library, fonts, and licensing configuration.
 - `model/` — Shared mathematical data models.
 - `solver/` — Differential equation solving algorithms and common solver interface.
+- `ui/` — Android solver interface and user interaction.
+- `util/` — Input validation, mathematical formatting, and rendering utilities.
 - `res/` — Android layouts, themes, icons, and other resources.
 - `test/` — Local JVM unit tests.
 - `androidTest/` — Android instrumented tests.
@@ -125,8 +141,30 @@ difek separates its mathematical engine from its Android user interface.
 The application uses explicit intents for activity navigation and
 a Strategy-based design for selecting mathematical algorithms.
 
-This separation reduces duplication and allows mathematical and
-validation logic to be tested independently of the Android runtime.
+This separation reduces duplication and allows mathematical, 
+validation, formatting, and document generation logic to be 
+tested independently of the Android runtime.
+
+
+### Mathematical Rendering Pipeline
+
+Mathematical computation and presentation are separated to maintain a modular and independently testable architecture.
+
+```mermaid
+flowchart LR
+    A[EquationSolver] --> B[Solution]
+    B --> C[SolutionHTMLBuilder]
+    C -.-> D[MathRenderer]
+    C --> E[WebView]
+    F[Local KaTeX assets] --> E
+```
+
+- **EquationSolver:** Computes the mathematical solution and intermediate steps.
+- **SolutionHTMLBuilder:** Constructs an HTML document from the solution.
+- **MathRenderer:** Converts mathematical expressions into LaTeX.
+- **WebView and KaTeX:** Render the formatted mathematical solution within the Android interface.
+
+KaTeX (v0.16.22) is bundled locally, enabling mathematical typesetting without an internet connection.
 
 
 ## Documentation
@@ -141,8 +179,9 @@ validation logic to be tested independently of the Android runtime.
 
 The application uses JUnit for local JVM unit and integration testing.
 
-The mathematical engine is tested independently of the Android user
-interface, allowing its functionality to be verified without an emulator.
+The mathematical engine and rendering utilities are tested independently
+of the Android user interface, allowing their functionality to be
+verified without an emulator.
 
 ### Local Test Coverage
 
@@ -154,12 +193,18 @@ interface, allowing its functionality to be verified without an emulator.
 | Input validation | 18 |
 | Mathematical formatting | 20 |
 | Mathematical engine integration | 6 |
+| LaTeX conversion | 30 |
+| HTML solution generation | 15 |
 | Generated example test | 1 |
-| **Total** | **110** |
+| **Total** | **155** |
 
 The test suites cover mathematical solutions, special cases, expression
-simplification, input validation, numerical range protection, and
-integration between mathematical engine components.
+simplification, input validation, numerical range protection,
+mathematical engine integration, LaTeX conversion, HTML generation,
+and HTML escaping.
+
+Offline mathematical rendering has also been verified manually
+using the Android emulator.
 
 Run the local JVM test suite from the `android/` directory:
 
