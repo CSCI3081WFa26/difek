@@ -174,6 +174,26 @@ or connected Android device, and execute the application
 using the Run action.
 
 
+### Mathematical Rendering Dependency
+
+The application bundles KaTeX v0.16.22 under:
+
+`android/app/src/main/assets/katex/`
+
+The bundled distribution includes JavaScript, CSS, fonts, and the
+original MIT license.
+
+KaTeX is loaded through Android WebView using local application assets.
+No external CDN, Node.js installation, or internet connection is
+required for mathematical rendering.
+
+JavaScript is enabled for local typesetting, while network loading,
+external navigation, and general file and content access are restricted.
+
+Dependency information and licensing are documented in the README.md
+and LICENSE files within the KaTeX asset directory.
+
+
 ### Testing
 
 #### Local Unit Tests

@@ -2,7 +2,8 @@
 
 
 `difek` separates Android presentation, mathematical computation,
-numerical validation, and shared data models.
+numerical validation, mathematical formatting, rendering, and shared
+data models.
 
 The application uses two activities: `MainActivity` for equation
 selection and `SolverActivity` for equation-specific input and
@@ -17,6 +18,10 @@ classDiagram
         <<Android Framework>>
     }
 
+    class WebView {
+        <<Android Framework>>
+    }
+
     class MainActivity {
         -SPLASH_DURATION_MS: Long
         #onCreate(savedInstanceState: Bundle?)
@@ -28,9 +33,11 @@ classDiagram
         -equationType: EquationType
         -solver: EquationSolver
         #onCreate(savedInstanceState: Bundle?)
+        #onDestroy()
         -createSolver() EquationSolver
         -configureEquation()
         -configureActions()
+        -configureSolutionWebView()
         -readCoefficient(inputId: Int, layoutId: Int) Double?
         -collectCoefficients() List~Double~?
         -solveEquation()
@@ -94,6 +101,20 @@ classDiagram
         +formatExponentialFactor(coefficient: Double, variable: String) String
     }
 
+    class MathRenderer {
+        <<object>>
+        +toLatex(expression: String) String
+        +isMathExpression(step: String) Boolean
+    }
+
+    class SolutionHTMLBuilder {
+        <<object>>
+        +build(solution: Solution) String
+        -renderMath(expression: String) String
+        -renderText(text: String) String
+        -escapeHtml(text: String) String
+    }
+
     AppCompatActivity <|-- MainActivity
     AppCompatActivity <|-- SolverActivity
 
@@ -104,6 +125,8 @@ classDiagram
     SolverActivity --> EquationType : selected type
     SolverActivity ..> InputValidator : validates
     SolverActivity ..> Solution : presents
+    SolverActivity ..> SolutionHTMLBuilder : uses
+    SolverActivity ..> WebView : configures
 
     EquationSolver <|.. FirstOrderSolver
     EquationSolver <|.. SecondOrderSolver
@@ -117,12 +140,18 @@ classDiagram
     TransportSolver ..> MathFormatter : uses
 
     Solution --> EquationType : identifies
+
+    SolutionHTMLBuilder ..> Solution : consumes
+    SolutionHTMLBuilder ..> MathRenderer : uses
 ```
 
-The diagram focuses on application-defined components and
-their primary relationships. Android framework internals and
-compiler-generated members are omitted.
+The diagram focuses on application-defined components, relevant
+Android framework classes, and their primary relationships.
+Framework internals, compiler-generated members, and external
+JavaScript library internals are omitted.
 
+
+## Design Decisions
 
 ### Reusable Solver Activity
 
@@ -147,11 +176,16 @@ duplicating the common solution presentation logic.
 
 ### Separation of Concerns
 
-Mathematical solvers and numerical validation are implemented
-independently of Android framework components.
+Mathematical solvers, numerical validation, mathematical formatting,
+and HTML document generation are implemented independently of
+Android framework components.
 
 The presentation layer handles user interaction, navigation,
-validation feedback, and solution rendering.
+validation feedback, and the display of rendered solutions.
+
+The shared `Solution` data model provides a common representation
+of mathematical results without introducing dependencies on Android
+or external rendering libraries.
 
 
 ### Shared Mathematical Formatting
@@ -179,13 +213,71 @@ This refactoring supports the Single Responsibility Principle and
 reduces duplicated logic without changing the common solver interface.
 
 
-### Testability
+### Mathematical Rendering
 
-The separation of mathematical and validation logic from the
-Android runtime allows these components to be tested using
-local JVM unit tests.
+The rendering subsystem transforms mathematical solutions into
+formatted expressions without modifying the underlying mathematical
+algorithms or shared solution model.
 
-#### Mathematical Engine Integration Testing
+Rendering responsibilities are distributed across three components:
+
+- `MathRenderer` converts mathematical expressions into LaTeX and
+  distinguishes mathematical expressions from explanatory text.
+- `SolutionHTMLBuilder` constructs HTML documents containing the
+  equation, intermediate steps, and general solution.
+- `SolverActivity` configures an Android WebView and displays the
+  generated HTML document using KaTeX.
+
+KaTeX is bundled locally as an application asset, allowing mathematical
+typesetting without requiring an internet connection.
+
+The rendering utilities remain independent of the Android runtime,
+while WebView integration is managed by the presentation layer.
+
+This design preserves the separation between mathematical computation,
+expression formatting, document generation, and visual presentation.
+
+
+### WebView Configuration and Lifecycle
+
+The WebView is configured specifically for displaying locally generated
+mathematical solutions.
+
+JavaScript is enabled to support KaTeX, while network loading,
+external navigation, general file access, and content access
+are restricted.
+
+The WebView is cleared when the solver interface is reset and
+destroyed when `SolverActivity` is destroyed.
+
+These restrictions and lifecycle operations limit unnecessary WebView
+capabilities and support appropriate resource management.
+
+
+### Rendering Design Trade-offs
+
+`MathRenderer` uses regular expressions and controlled mathematical
+expression formats produced by the application's solvers.
+
+This approach avoids introducing a general-purpose mathematical parser
+or symbolic computation library solely for presentation purposes.
+
+Although sufficient for the currently supported equation types,
+additional mathematical notation may require extending the conversion
+rules and their corresponding tests.
+
+If KaTeX cannot render an expression, the generated HTML document
+retains its textual LaTeX representation rather than interrupting
+the presentation of the remaining solution.
+
+
+## Testability
+
+The separation of mathematical computation, validation, formatting,
+and document generation from the Android runtime allows these
+components to be tested using local JVM tests.
+
+### Mathematical Engine Integration Testing
 
 The mathematical engine includes local JVM integration tests that verify
 the interaction between input validation, solver implementations,
@@ -198,5 +290,32 @@ types.
 These tests complement individual component unit tests without requiring
 an Android device or emulator.
 
-Android-specific user interface behavior is tested separately from the
-mathematical engine.
+### Rendering Utility Testing
+
+The rendering utilities are tested independently through local JVM
+unit tests.
+
+`MathRendererTest` verifies mathematical expression conversion,
+LaTeX notation, and expression classification.
+
+`SolutionHTMLBuilderTest` verifies HTML document construction,
+mathematical content inclusion, local asset references, HTML escaping,
+and rendering fallback configuration.
+
+These tests verify the generated representations and documents
+without requiring an Android WebView.
+
+### Android Interface Testing
+
+Android-specific user interface behavior is tested separately from
+the mathematical engine and rendering utilities.
+
+Manual emulator testing verifies equation selection, coefficient
+input, validation feedback, solution presentation, scrolling,
+and reset behavior.
+
+Offline mathematical rendering has also been verified manually
+with network connectivity disabled.
+
+Actual KaTeX rendering and WebView behavior require an Android
+runtime and are therefore outside the scope of local JVM tests.
