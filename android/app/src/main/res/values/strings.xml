@@ -24,4 +24,19 @@
     <string name="transport_method">Method of characteristics</string>
 
     <string name="home_footer">difek · Version 1.0</string>
+
+    <!-- Solver screen -->
+    <string name="navigate_back">Go back</string>
+    <string name="solver_coefficients">Equation coefficients</string>
+
+    <string name="coefficient_a">Coefficient a</string>
+    <string name="coefficient_b">Coefficient b</string>
+    <string name="coefficient_c">Coefficient c</string>
+
+    <string name="solve_equation">Solve equation</string>
+    <string name="reset_equation">Reset</string>
+
+    <string name="solution_title">Solution</string>
+    <string name="solution_placeholder">Your step-by-step solution will appear here.</string>
+    <string name="general_solution">General solution</string>
 </resources>

@@ -51,4 +51,51 @@
 
     </style>
 
+    <!-- Solver coefficient input -->
+    <style name="Widget.Difek.CoefficientInput"
+        parent="Widget.Material3.TextInputLayout.OutlinedBox">
+
+        <item name="boxBackgroundColor">@color/difek_background</item>
+        <item name="boxStrokeColor">@color/difek_primary</item>
+        <item name="hintTextColor">@color/difek_text_secondary</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+
+    </style>
+
+    <!-- Primary action button -->
+    <style name="Widget.Difek.PrimaryButton"
+        parent="Widget.Material3.Button">
+
+        <item name="backgroundTint">@color/difek_primary</item>
+        <item name="android:textColor">@color/difek_secondary</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAllCaps">false</item>
+
+    </style>
+
+    <!-- Secondary action button -->
+    <style name="Widget.Difek.SecondaryButton"
+        parent="Widget.Material3.Button.OutlinedButton">
+
+        <item name="strokeColor">@color/difek_outline</item>
+        <item name="android:textColor">@color/difek_primary</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAllCaps">false</item>
+
+    </style>
+
+    <!-- Non-interactive information panel -->
+    <style name="Widget.Difek.InformationCard"
+        parent="Widget.Difek.EquationCard">
+
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+
+    </style>
+
 </resources>
