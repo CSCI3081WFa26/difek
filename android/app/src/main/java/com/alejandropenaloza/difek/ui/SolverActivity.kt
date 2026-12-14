@@ -1,20 +1,23 @@
 package com.alejandropenaloza.difek.ui
 
 import android.os.Bundle
+import android.view.inputmethod.InputMethodManager
 import android.view.View
 import android.widget.ImageButton
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import android.graphics.Rect
 import com.alejandropenaloza.difek.R
 import com.alejandropenaloza.difek.model.EquationType
 import com.google.android.material.textfield.TextInputLayout
-import android.widget.Toast
 import com.alejandropenaloza.difek.model.Solution
 import com.alejandropenaloza.difek.solver.EquationSolver
 import com.alejandropenaloza.difek.solver.FirstOrderSolver
+import com.alejandropenaloza.difek.util.InputValidator
 import com.alejandropenaloza.difek.solver.SecondOrderSolver
 import com.alejandropenaloza.difek.solver.TransportSolver
 import com.google.android.material.button.MaterialButton
@@ -139,7 +142,8 @@ class SolverActivity : AppCompatActivity() {
     }
 
     /**
-     * Reads a numerical coefficient from an input field.
+     * Reads and validates a coefficient using
+     * the independent input validator.
      */
     private fun readCoefficient(
         inputId: Int,
@@ -148,24 +152,22 @@ class SolverActivity : AppCompatActivity() {
         val input = findViewById<TextInputEditText>(inputId)
         val layout = findViewById<TextInputLayout>(layoutId)
 
-        val value = input.text
-            ?.toString()
-            ?.trim()
-            ?.toDoubleOrNull()
+        val value = InputValidator.parseCoefficient(
+            input.text?.toString()
+        )
 
-        if (value == null || !value.isFinite()) {
-            layout.error = getString(R.string.invalid_coefficient)
-            return null
+        layout.error = if (value == null) {
+            getString(R.string.invalid_coefficient)
+        } else {
+            null
         }
-
-        layout.error = null
 
         return value
     }
 
     /**
-     * Collects coefficients in the order required by
-     * the selected mathematical solver.
+     * Validates and collects all coefficients required
+     * by the selected mathematical solver.
      */
     private fun collectCoefficients(): List<Double>? {
         return when (equationType) {
@@ -174,64 +176,101 @@ class SolverActivity : AppCompatActivity() {
                 val a = readCoefficient(
                     R.id.inputA,
                     R.id.inputLayoutA
-                ) ?: return null
+                )
 
-                listOf(a)
+                if (a == null) {
+                    null
+                } else {
+                    listOf(a)
+                }
             }
 
             EquationType.SECOND_ORDER_ODE -> {
                 val a = readCoefficient(
                     R.id.inputA,
                     R.id.inputLayoutA
-                ) ?: return null
+                )
 
                 val b = readCoefficient(
                     R.id.inputB,
                     R.id.inputLayoutB
-                ) ?: return null
+                )
 
                 val c = readCoefficient(
                     R.id.inputC,
                     R.id.inputLayoutC
-                ) ?: return null
+                )
 
-                listOf(a, b, c)
+                val validLeadingCoefficient =
+                    a != null &&
+                            InputValidator.isValidLeadingCoefficient(a)
+
+                if (a != null && !validLeadingCoefficient) {
+                    findViewById<TextInputLayout>(
+                        R.id.inputLayoutA
+                    ).error = getString(
+                        R.string.invalid_leading_coefficient
+                    )
+                }
+
+                if (
+                    a == null ||
+                    b == null ||
+                    c == null ||
+                    !validLeadingCoefficient
+                ) {
+                    null
+                } else {
+                    listOf(a, b, c)
+                }
             }
 
             EquationType.TRANSPORT_PDE -> {
                 val c = readCoefficient(
                     R.id.inputC,
                     R.id.inputLayoutC
-                ) ?: return null
+                )
 
-                listOf(c)
+                if (c == null) {
+                    null
+                } else {
+                    listOf(c)
+                }
             }
         }
     }
 
     /**
-     * Executes the selected mathematical solver using
-     * the coefficients supplied by the user.
+     * Validates the inputs, executes the mathematical
+     * solver, and presents the generated solution.
      */
     private fun solveEquation() {
         clearSolution()
+        clearSolverError()
 
-        val coefficients = collectCoefficients() ?: return
+        val coefficients = collectCoefficients()
+
+        if (coefficients == null) {
+            showSolverError(
+                getString(R.string.invalid_coefficients)
+            )
+            return
+        }
 
         try {
             val solution = solver.solve(coefficients)
 
             displaySolution(solution)
+            hideKeyboard()
+            scrollToSolution()
 
         } catch (exception: IllegalArgumentException) {
             val message = exception.message
                 ?: getString(R.string.invalid_equation)
 
-            Toast.makeText(
-                this,
-                getString(R.string.solver_error, message),
-                Toast.LENGTH_LONG
-            ).show()
+            showSolverError(
+                getString(R.string.solver_error, message)
+            )
         }
     }
 
@@ -288,6 +327,12 @@ class SolverActivity : AppCompatActivity() {
         }
 
         clearSolution()
+        clearSolverError()
+        hideKeyboard()
+
+        findViewById<ScrollView>(
+            R.id.solverRoot
+        ).smoothScrollTo(0, 0)
     }
 
     /**
@@ -303,5 +348,69 @@ class SolverActivity : AppCompatActivity() {
             .setOnClickListener {
                 resetEquation()
             }
+    }
+
+    /**
+     * Displays a persistent solver error message.
+     */
+    private fun showSolverError(message: String) {
+        val errorView = findViewById<TextView>(R.id.solverError)
+
+        errorView.text = message
+        errorView.visibility = View.VISIBLE
+    }
+
+    /**
+     * Removes the current solver error message.
+     */
+    private fun clearSolverError() {
+        val errorView = findViewById<TextView>(R.id.solverError)
+
+        errorView.text = ""
+        errorView.visibility = View.GONE
+    }
+
+    /**
+     * Dismisses the software keyboard and clears
+     * the currently focused input field.
+     */
+    private fun hideKeyboard() {
+        val focusedView = currentFocus ?: return
+
+        val inputMethodManager =
+            getSystemService(InputMethodManager::class.java)
+
+        inputMethodManager?.hideSoftInputFromWindow(
+            focusedView.windowToken,
+            0
+        )
+
+        focusedView.clearFocus()
+    }
+
+    /**
+     * Scrolls the interface to the generated solution.
+     */
+    private fun scrollToSolution() {
+        val scrollView = findViewById<ScrollView>(
+            R.id.solverRoot
+        )
+
+        val solutionCard = findViewById<View>(
+            R.id.solutionCard
+        )
+
+        scrollView.post {
+            val rectangle = Rect()
+
+            solutionCard.getDrawingRect(rectangle)
+
+            scrollView.offsetDescendantRectToMyCoords(
+                solutionCard,
+                rectangle
+            )
+
+            scrollView.smoothScrollTo(0, rectangle.top)
+        }
     }
 }

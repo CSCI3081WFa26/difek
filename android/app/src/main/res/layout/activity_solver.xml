@@ -159,8 +159,19 @@
             android:layout_marginTop="8dp"
             android:text="@string/reset_equation" />
 
+        <TextView
+            android:id="@+id/solverError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/difek_error"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <!-- Solution panel -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/solutionCard"
             style="@style/Widget.Difek.InformationCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -184,10 +195,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:lineSpacingExtra="6dp"
+                    android:lineSpacingExtra="8dp"
                     android:text="@string/solution_placeholder"
-                    android:textColor="@color/difek_text_secondary"
-                    android:textSize="15sp" />
+                    android:textColor="@color/difek_text_primary"
+                    android:textSize="16sp" />
 
                 <!-- Final solution -->
                 <LinearLayout

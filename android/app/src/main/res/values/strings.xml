@@ -44,4 +44,13 @@
     <string name="invalid_coefficient">Enter a valid finite number.</string>
     <string name="solver_error">Unable to solve the equation: %1$s</string>
     <string name="invalid_equation">The selected equation could not be solved.</string>
+
+    <!-- Additional solver validation -->
+    <string name="invalid_leading_coefficient">
+        The leading coefficient must be nonzero.
+    </string>
+
+    <string name="invalid_coefficients">
+         Correct the highlighted coefficients before solving.
+    </string>
 </resources>
