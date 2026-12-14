@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">difek</string>
+
+    <string name="brand_wordmark">difek</string>
+    <string name="home_title">Differential equations</string>
+    <string name="home_description">Explore equations through step-by-step solutions.</string>
+
+    <string name="section_ode">Ordinary differential equations</string>
+    <string name="section_pde">Partial differential equations</string>
+
+    <!-- First-order ODE -->
+    <string name="first_order_title">First-order linear ODE</string>
+    <string name="first_order_equation">y′ + ay = 0</string>
+    <string name="first_order_method">Separation of variables</string>
+
+    <!-- Second-order ODE -->
+    <string name="second_order_title">Second-order linear ODE</string>
+    <string name="second_order_equation">ay″ + by′ + cy = 0</string>
+    <string name="second_order_method">Characteristic equation</string>
+
+    <!-- Transport PDE -->
+    <string name="transport_title">Transport equation</string>
+    <string name="transport_equation">uₜ + cuₓ = 0</string>
+    <string name="transport_method">Method of characteristics</string>
+
+    <string name="home_footer">difek · Version 1.0</string>
 </resources>

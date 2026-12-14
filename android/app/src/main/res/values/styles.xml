@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Reusable equation selection card -->
+    <style name="Widget.Difek.EquationCard"
+        parent="Widget.Material3.CardView.Elevated">
+
+        <item name="cardBackgroundColor">@color/difek_surface</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/difek_outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/difek_outline</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+
+    </style>
+
+    <!-- Section headings -->
+    <style name="TextAppearance.Difek.Section"
+        parent="TextAppearance.Material3.LabelMedium">
+
+        <item name="android:textColor">@color/difek_text_secondary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+
+    </style>
+
+    <!-- Equation card title -->
+    <style name="TextAppearance.Difek.CardTitle"
+        parent="TextAppearance.Material3.TitleMedium">
+
+        <item name="android:textColor">@color/difek_text_primary</item>
+
+    </style>
+
+    <!-- Mathematical equation preview -->
+    <style name="TextAppearance.Difek.Equation"
+        parent="TextAppearance.Material3.TitleLarge">
+
+        <item name="android:textColor">@color/difek_primary</item>
+        <item name="android:fontFamily">serif</item>
+
+    </style>
+
+    <!-- Solution method description -->
+    <style name="TextAppearance.Difek.Method"
+        parent="TextAppearance.Material3.BodySmall">
+
+        <item name="android:textColor">@color/difek_text_secondary</item>
+
+    </style>
+
+</resources>
