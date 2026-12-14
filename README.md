@@ -28,6 +28,61 @@ Developed as part of the CSCI 3081W — Program Design and Development course at
 - **Testing:** JUnit and Espresso
 - **Continuous integration:** GitHub Actions
 
+## Project Structure
+
+```text
+difek/
+├── .github/
+│   └── workflows/
+│       └── android.yml
+├── android/
+│   ├── app/
+│   │   ├── src/
+│   │   │   ├── main/
+│   │   │   │   ├── java/com/alejandropenaloza/difek/
+│   │   │   │   │   ├── model/
+│   │   │   │   │   │   ├── EquationType.kt
+│   │   │   │   │   │   └── Solution.kt
+│   │   │   │   │   ├── solver/
+│   │   │   │   │   │   ├── EquationSolver.kt
+│   │   │   │   │   │   ├── FirstOrderSolver.kt
+│   │   │   │   │   │   ├── SecondOrderSolver.kt
+│   │   │   │   │   │   └── TransportSolver.kt
+│   │   │   │   │   └── MainActivity.kt
+│   │   │   │   ├── res/
+│   │   │   │   └── AndroidManifest.xml
+│   │   │   ├── test/
+│   │   │   │   └── java/com/alejandropenaloza/difek/
+│   │   │   │       └── solver/
+│   │   │   │           ├── FirstOrderSolverTest.kt
+│   │   │   │           ├── SecondOrderSolverTest.kt
+│   │   │   │           └── TransportSolverTest.kt
+│   │   │   └── androidTest/
+│   │   └── build.gradle.kts
+│   ├── gradle/
+│   ├── build.gradle.kts
+│   ├── gradle.properties
+│   ├── gradlew
+│   ├── gradlew.bat
+│   └── settings.gradle.kts
+├── docs/
+│   ├── difek_logo.png
+│   └── math_engine.md
+├── .gitignore
+└── README.md
+```
+
+### Directory Overview
+
+- `.github/workflows/` — Continuous integration configuration.
+- `android/` — Native Android application and Gradle build configuration.
+- `model/` — Shared mathematical data models.
+- `solver/` — Differential equation solving algorithms and common solver interface.
+- `res/` — Android layouts, themes, icons, and other resources.
+- `test/` — Local JVM unit tests.
+- `androidTest/` — Android instrumented tests.
+- `docs/` — Technical documentation and project branding.
+
 ## Documentation
 
 - [Mathematical Engine](docs/math_engine.md) — Architecture, supported equations, testing, design decisions, and limitations.
