@@ -8,8 +8,6 @@
 Difek is a native Android application designed to solve selected ordinary and partial differential equations, providing step-by-step analytical solutions through an intuitive user interface.
 
 
-## Project Overview
-
 Developed as part of the CSCI 3081W — Program Design and Development course at the University of Minnesota, Difek combines classical mathematical methods with modern software engineering practices.
 
 
@@ -58,7 +56,8 @@ difek/
 │   │   │   │   │   ├── ui/
 │   │   │   │   │   │   └── SolverActivity.kt
 │   │   │   │   │   ├── util/
-│   │   │   │   │   │   └── InputValidator.kt
+│   │   │   │   │   │   ├── InputValidator.kt
+│   │   │   │   │   │   └── MathFormatter.kt
 │   │   │   │   │   └── MainActivity.kt
 │   │   │   │   ├── res/
 │   │   │   │   │   ├── drawable-nodpi/
@@ -69,12 +68,15 @@ difek/
 │   │   │   │   └── AndroidManifest.xml
 │   │   │   ├── test/
 │   │   │   │   └── java/com/alejandropenaloza/difek/
+│   │   │   │       ├── integration/
+│   │   │   │       │   └── MathematicalEngineTest.kt
 │   │   │   │       ├── solver/
 │   │   │   │       │   ├── FirstOrderSolverTest.kt
 │   │   │   │       │   ├── SecondOrderSolverTest.kt
 │   │   │   │       │   └── TransportSolverTest.kt
 │   │   │   │       └── util/
-│   │   │   │           └── InputValidatorTest.kt
+│   │   │   │           ├── InputValidatorTest.kt
+│   │   │   │           └── MathFormatterTest.kt
 │   │   │   └── androidTest/
 │   │   └── build.gradle.kts
 │   ├── gradle/
@@ -135,6 +137,47 @@ validation logic to be tested independently of the Android runtime.
 - [Application Architecture](docs/architecture.md) — UML class diagram and software design decisions.
 
 
+## Testing
+
+The application uses JUnit for local JVM unit and integration testing.
+
+The mathematical engine is tested independently of the Android user
+interface, allowing its functionality to be verified without an emulator.
+
+### Local Test Coverage
+
+| Test suite | Tests |
+|---|---:|
+| First-order ODE solver | 18 |
+| Second-order ODE solver | 28 |
+| Transport equation solver | 19 |
+| Input validation | 18 |
+| Mathematical formatting | 20 |
+| Mathematical engine integration | 6 |
+| Generated example test | 1 |
+| **Total** | **110** |
+
+The test suites cover mathematical solutions, special cases, expression
+simplification, input validation, numerical range protection, and
+integration between mathematical engine components.
+
+Run the local JVM test suite from the `android/` directory:
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+Run the complete build and local verification:
+
+```bash
+./gradlew clean build
+```
+
+Local JVM tests are also executed through the Android CI workflow
+using GitHub Actions.
+
+
+-----------------------------------------------------------------------------------------------------
 ## Development Status
 
 `difek` is under active development toward its initial stable release (v1.0.0).
