@@ -85,6 +85,15 @@ classDiagram
         TRANSPORT_PDE
     }
 
+    class MathFormatter {
+        <<object>>
+        +formatNumber(value: Double) String
+        +formatTerm(coefficient: Double, symbol: String) String
+        +formatSignedTerm(coefficient: Double, symbol: String) String
+        +formatLinearExpression(terms: List) String
+        +formatExponentialFactor(coefficient: Double, variable: String) String
+    }
+
     AppCompatActivity <|-- MainActivity
     AppCompatActivity <|-- SolverActivity
 
@@ -102,6 +111,10 @@ classDiagram
 
     EquationSolver ..> Solution : returns
     EquationSolver ..> EquationType : identifies
+
+    FirstOrderSolver ..> MathFormatter : uses
+    SecondOrderSolver ..> MathFormatter : uses
+    TransportSolver ..> MathFormatter : uses
 
     Solution --> EquationType : identifies
 ```
@@ -141,11 +154,49 @@ The presentation layer handles user interaction, navigation,
 validation feedback, and solution rendering.
 
 
+### Shared Mathematical Formatting
+
+The `MathFormatter` object centralizes mathematical expression formatting
+across all solver implementations.
+
+Previously, each solver constructed mathematical expressions independently.
+This introduced duplicated formatting logic and inconsistencies in the
+representation of coefficients, signs, zero terms, and exponential factors.
+
+Extracting these responsibilities into a shared utility provides:
+
+- Consistent mathematical notation across equation types.
+- Reduced duplication of expression construction logic.
+- Improved separation of mathematical computation and formatting.
+- Independent testing of mathematical formatting behavior.
+- Easier maintenance and extension of the mathematical engine.
+
+The solvers remain responsible for their respective mathematical algorithms,
+while `MathFormatter` is responsible for constructing and simplifying
+their textual mathematical representations.
+
+This refactoring supports the Single Responsibility Principle and
+reduces duplicated logic without changing the common solver interface.
+
+
 ### Testability
 
 The separation of mathematical and validation logic from the
 Android runtime allows these components to be tested using
 local JVM unit tests.
 
-Android-specific interactions can be verified separately through
-instrumented tests.
+#### Mathematical Engine Integration Testing
+
+The mathematical engine includes local JVM integration tests that verify
+the interaction between input validation, solver implementations,
+mathematical formatting, and the shared solution model.
+
+The tests exercise the solvers through the common `EquationSolver`
+interface and verify consistent behavior across all supported equation
+types.
+
+These tests complement individual component unit tests without requiring
+an Android device or emulator.
+
+Android-specific user interface behavior is tested separately from the
+mathematical engine.

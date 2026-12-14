@@ -16,6 +16,49 @@ The mathematical engine is organized around the following components:
 | `SecondOrderSolver` | Implements the characteristic equation method. |
 | `TransportSolver` | Implements the method of characteristics. |
 
+
+The mathematical engine is implemented in Kotlin and operates independently
+of the Android user interface.
+
+Each supported differential equation is handled by a dedicated solver
+implementing the common `EquationSolver` interface. The solvers return
+a `Solution` containing the differential equation, intermediate derivation
+steps, and general solution.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class EquationSolver {
+        <<interface>>
+    }
+
+    class FirstOrderSolver
+    class SecondOrderSolver
+    class TransportSolver
+
+    class MathFormatter {
+        <<object>>
+    }
+
+    EquationSolver <|.. FirstOrderSolver
+    EquationSolver <|.. SecondOrderSolver
+    EquationSolver <|.. TransportSolver
+
+    FirstOrderSolver ..> MathFormatter : uses
+    SecondOrderSolver ..> MathFormatter : uses
+    TransportSolver ..> MathFormatter : uses
+```
+
+
+The common solver interface follows the Strategy design pattern, allowing
+the application to select a solver according to the requested equation type
+without coupling the user interface to its mathematical implementation.
+
+The shared `MathFormatter` utility centralizes expression simplification
+and ensures consistent mathematical notation across all supported solvers.
+
+
 The solver architecture follows the Strategy design pattern, allowing different mathematical algorithms to implement a common interface.
 
 They support the following equations:
@@ -27,6 +70,54 @@ They support the following equations:
 | Transport PDE | `u_t + cu_x = 0` | Method of characteristics |
 
 Note that the second-order ODE solver supports distinct real roots, repeated real roots, and complex conjugate roots.
+
+
+## Mathematical Expression Formatting
+
+The `MathFormatter` utility provides reusable operations for constructing
+and simplifying mathematical expressions.
+
+| Method | Responsibility |
+|---|---|
+| `formatNumber()` | Formats finite numerical values without unnecessary trailing zeros. |
+| `formatTerm()` | Formats individual mathematical terms and simplifies unit coefficients. |
+| `formatSignedTerm()` | Constructs signed terms within mathematical expressions. |
+| `formatLinearExpression()` | Combines terms while omitting zero coefficients. |
+| `formatExponentialFactor()` | Constructs exponential factors and omits factors with zero exponents. |
+
+The formatting utility is shared by all three solver implementations.
+
+### Simplification Rules
+
+- Remove unnecessary decimal places from integer-valued coefficients.
+- Normalize negative zero to zero.
+- Omit zero terms from mathematical expressions.
+- Omit unit coefficients when multiplying mathematical symbols.
+- Preserve unit coefficients when representing standalone constants.
+- Represent negative terms using subtraction rather than addition
+  of negative coefficients.
+- Omit exponential factors equal to one.
+- Preserve small nonzero coefficients without arbitrary rounding.
+
+
+### Special Mathematical Cases
+
+The solvers explicitly handle or simplify the following cases:
+
+| Equation type | Special case | General solution |
+|---|---|---|
+| First-order ODE | Zero coefficient | $y(x) = C$ |
+| Second-order ODE | One distinct root is zero | $y(x) = C_1 + C_2e^{rx}$ |
+| Second-order ODE | Repeated zero root | $y(x) = C_1 + C_2x$ |
+| Second-order ODE | Purely imaginary roots | $y(x) = C_1\cos(\beta x) + C_2\sin(\beta x)$ |
+| Transport PDE | Zero propagation speed | $u(t,x) = f(x)$ |
+
+For the distinct-root case, the arbitrary constants may be interchanged
+depending on the order in which the characteristic roots are calculated.
+
+These simplifications improve mathematical readability without changing
+the underlying solution methods.
+
 
 ## Design Decisions
 

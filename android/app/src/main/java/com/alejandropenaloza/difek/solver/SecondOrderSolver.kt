@@ -2,6 +2,7 @@ package com.alejandropenaloza.difek.solver
 
 import com.alejandropenaloza.difek.model.EquationType
 import com.alejandropenaloza.difek.model.Solution
+import com.alejandropenaloza.difek.util.MathFormatter
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -34,7 +35,22 @@ class SecondOrderSolver : EquationSolver {
             "The leading coefficient must be nonzero."
         }
 
-        val equation = "($a)y'' + ($b)y' + ($c)y = 0"
+        val equation = MathFormatter.formatLinearExpression(
+            listOf(
+                a to "y''",
+                b to "y'",
+                c to "y"
+            )
+        ) + " = 0"
+
+        val characteristicEquation =
+            MathFormatter.formatLinearExpression(
+                listOf(
+                    a to "r^2",
+                    b to "r",
+                    c to ""
+                )
+            ) + " = 0"
 
         val discriminant = b * b - 4 * a * c
 
@@ -45,10 +61,10 @@ class SecondOrderSolver : EquationSolver {
         val steps = mutableListOf(
             "Assume a solution of the form y = e^(rx).",
             "Obtain the characteristic equation.",
-            "($a)r^2 + ($b)r + ($c) = 0",
+            characteristicEquation,
             "Calculate the discriminant.",
             "D = b^2 - 4ac",
-            "D = $discriminant"
+            "D = ${MathFormatter.formatNumber(discriminant)}"
         )
 
         val result = when {
@@ -61,10 +77,16 @@ class SecondOrderSolver : EquationSolver {
                 }
 
                 steps.add("D > 0: two distinct real roots.")
-                steps.add("r1 = $r1")
-                steps.add("r2 = $r2")
+                steps.add("r1 = ${MathFormatter.formatNumber(r1)}")
+                steps.add("r2 = ${MathFormatter.formatNumber(r2)}")
 
-                "y(x) = C1e^(($r1)x) + C2e^(($r2)x)"
+                val factor1 =
+                    MathFormatter.formatExponentialFactor(r1)
+
+                val factor2 =
+                    MathFormatter.formatExponentialFactor(r2)
+
+                "y(x) = C1${factor1} + C2${factor2}"
             }
 
             discriminant == 0.0 -> {
@@ -75,9 +97,16 @@ class SecondOrderSolver : EquationSolver {
                 }
 
                 steps.add("D = 0: one repeated real root.")
-                steps.add("r = $r")
+                steps.add("r = ${MathFormatter.formatNumber(r)}")
 
-                "y(x) = (C1 + C2x)e^(($r)x)"
+                val factor =
+                    MathFormatter.formatExponentialFactor(r)
+
+                if (r == 0.0) {
+                    "y(x) = C1 + C2x"
+                } else {
+                    "y(x) = (C1 + C2x)$factor"
+                }
             }
 
             else -> {
@@ -89,12 +118,32 @@ class SecondOrderSolver : EquationSolver {
                 }
 
                 steps.add("D < 0: two complex conjugate roots.")
-                steps.add("alpha = $alpha")
-                steps.add("beta = $beta")
-                steps.add("r = $alpha +/- ${beta}i")
+                steps.add("alpha = ${MathFormatter.formatNumber(alpha)}")
+                steps.add("beta = ${MathFormatter.formatNumber(beta)}")
 
-                "y(x) = e^(($alpha)x)" +
-                        "(C1cos(($beta)x) + C2sin(($beta)x))"
+                val imaginaryTerm =
+                    MathFormatter.formatTerm(beta, "i")
+
+                if (alpha == 0.0) {
+                    steps.add("r = +/- $imaginaryTerm")
+                } else {
+                    val realTerm = MathFormatter.formatNumber(alpha)
+                    steps.add("r = $realTerm +/- $imaginaryTerm")
+                }
+
+                val argument = MathFormatter.formatTerm(beta, "x")
+
+                val factor =
+                    MathFormatter.formatExponentialFactor(alpha)
+
+                val trigonometricExpression =
+                    "C1cos($argument) + C2sin($argument)"
+
+                if (alpha == 0.0) {
+                    "y(x) = $trigonometricExpression"
+                } else {
+                    "y(x) = $factor($trigonometricExpression)"
+                }
             }
         }
 
