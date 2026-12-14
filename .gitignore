@@ -16,3 +16,6 @@ keystore.properties
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local snapshot and archives
+difek_snapshot_12*.zip
