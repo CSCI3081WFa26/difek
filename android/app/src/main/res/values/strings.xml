@@ -1,3 +1,56 @@
 <resources>
     <string name="app_name">difek</string>
+
+    <string name="brand_wordmark">difek</string>
+    <string name="home_title">Differential equations</string>
+    <string name="home_description">Explore equations through step-by-step solutions.</string>
+
+    <string name="section_ode">Ordinary differential equations</string>
+    <string name="section_pde">Partial differential equations</string>
+
+    <!-- First-order ODE -->
+    <string name="first_order_title">First-order linear ODE</string>
+    <string name="first_order_equation">y′ + ay = 0</string>
+    <string name="first_order_method">Separation of variables</string>
+
+    <!-- Second-order ODE -->
+    <string name="second_order_title">Second-order linear ODE</string>
+    <string name="second_order_equation">ay″ + by′ + cy = 0</string>
+    <string name="second_order_method">Characteristic equation</string>
+
+    <!-- Transport PDE -->
+    <string name="transport_title">Transport equation</string>
+    <string name="transport_equation">uₜ + cuₓ = 0</string>
+    <string name="transport_method">Method of characteristics</string>
+
+    <string name="home_footer">difek · Version 1.0</string>
+
+    <!-- Solver screen -->
+    <string name="navigate_back">Go back</string>
+    <string name="solver_coefficients">Equation coefficients</string>
+
+    <string name="coefficient_a">Coefficient a</string>
+    <string name="coefficient_b">Coefficient b</string>
+    <string name="coefficient_c">Coefficient c</string>
+
+    <string name="solve_equation">Solve equation</string>
+    <string name="reset_equation">Reset</string>
+
+    <string name="solution_title">Solution</string>
+    <string name="solution_placeholder">Your step-by-step solution will appear here.</string>
+    <string name="general_solution">General solution</string>
+
+    <!-- Solver feedback -->
+    <string name="invalid_coefficient">Enter a valid finite number.</string>
+    <string name="solver_error">Unable to solve the equation: %1$s</string>
+    <string name="invalid_equation">The selected equation could not be solved.</string>
+
+    <!-- Additional solver validation -->
+    <string name="invalid_leading_coefficient">
+        The leading coefficient must be nonzero.
+    </string>
+
+    <string name="invalid_coefficients">
+         Correct the highlighted coefficients before solving.
+    </string>
 </resources>
