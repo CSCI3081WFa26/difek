@@ -1,9 +1,49 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Difek" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+
+    <!-- Base application theme -->
+    <style name="Base.Theme.Difek"
+        parent="Theme.Material3.Dark.NoActionBar">
+
+        <!-- Brand colors -->
+        <item name="colorPrimary">@color/difek_primary</item>
+        <item name="colorOnPrimary">@color/difek_secondary</item>
+
+        <item name="colorSecondary">@color/difek_secondary</item>
+        <item name="colorOnSecondary">@color/difek_primary</item>
+
+        <!-- Application surfaces -->
+        <item name="colorSurface">@color/difek_surface</item>
+        <item name="colorOnSurface">@color/difek_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/difek_text_secondary</item>
+
+        <!-- Feedback and outlines -->
+        <item name="colorOutline">@color/difek_outline</item>
+        <item name="colorError">@color/difek_error</item>
+
+        <!-- Window appearance -->
+        <item name="android:colorBackground">@color/difek_background</item>
+        <item name="android:windowBackground">@color/difek_background</item>
+
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.Difek" parent="Base.Theme.Difek" />
+
+    <!-- Application startup theme -->
+    <style name="Theme.Difek.Starting" parent="Theme.SplashScreen">
+
+        <item name="windowSplashScreenBackground">
+            @color/difek_background
+        </item>
+
+        <item name="windowSplashScreenAnimatedIcon">
+            @drawable/difek_symbol
+        </item>
+
+        <item name="postSplashScreenTheme">
+            @style/Theme.Difek
+        </item>
+
+    </style>
+
 </resources>

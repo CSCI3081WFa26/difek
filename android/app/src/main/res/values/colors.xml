@@ -2,4 +2,20 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- difek branding -->
+    <color name="difek_background">#0D1017</color>
+    <color name="difek_primary">#D3F4EE</color>
+    <color name="difek_secondary">#0F3D3A</color>
+
+    <!-- Application surfaces -->
+    <color name="difek_surface">#1A222D</color>
+    <color name="difek_outline">#334155</color>
+
+    <!-- Typography -->
+    <color name="difek_text_primary">#F1F5F9</color>
+    <color name="difek_text_secondary">#94A3B8</color>
+
+    <!-- Feedback -->
+    <color name="difek_error">#FCA5A5</color>
 </resources>
