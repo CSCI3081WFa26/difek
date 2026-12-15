@@ -130,6 +130,8 @@ difek/
 │   ├── math_engine.md
 │   ├── architecture.md
 │   └── development_env.md
+├── scripts/
+│   └── add_screenshot_borders.py
 ├── .gitignore
 └── README.md
 ```
@@ -152,6 +154,7 @@ and omits some generated Android resources and configuration files.
 - `android/app/src/androidTest/` — Automated instrumented Android UI tests using Espresso.
 - `docs/` — Project architecture, mathematical engine, development environment, and documentation assets.
 - `docs/screenshots/` — Application screenshots demosntrating functionality and visual presentation.
+- `scripts/` — Auxiliary utilities for documentation maintenance.
 
 
 ## Application Architecture
@@ -196,12 +199,21 @@ flowchart LR
 KaTeX (v0.16.22) is bundled locally, enabling mathematical typesetting without an internet connection.
 
 
-## Documentation
+## Development Utilities
 
-- [Mathematical Engine](docs/math_engine.md) — Architecture, supported equations, testing, design decisions, and limitations.
-- [Development Environment](docs/development_env.md) —
-  development tools, dependencies, build instructions, and testing.
-- [Application Architecture](docs/architecture.md) — UML class diagram and software design decisions.
+The `scripts/add_screenshot_borders.py` utility adds borders to
+application screenshots to improve their visibility across GitHub's
+light and dark themes.
+
+To execute it from the repository root:
+
+```bash
+python -m pip install pillow
+python scripts/add_screenshot_borders.py
+```
+
+The script modifies screenshots in place and is independent of
+the Android application and its build process.
 
 
 ## Testing
@@ -249,6 +261,14 @@ Run the complete build and local verification:
 
 Local JVM tests are also executed through the Android CI workflow
 using GitHub Actions.
+
+
+## Documentation
+
+- [Mathematical Engine](docs/math_engine.md) — Architecture, supported equations, testing, design decisions, and limitations.
+- [Development Environment](docs/development_env.md) —
+  development tools, dependencies, build instructions, and testing.
+- [Application Architecture](docs/architecture.md) — UML class diagram and software design decisions.
 
 
 -----------------------------------------------------------------------------------------------------
