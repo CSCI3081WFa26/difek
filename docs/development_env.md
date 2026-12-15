@@ -204,8 +204,12 @@ Local unit tests are located under:
 app/src/test/
 ```
 
-These tests verify the mathematical solvers and numerical
-input validation independently of the Android runtime.
+These tests verify mathematical solvers, numerical input validation,
+mathematical expression formatting, LaTeX conversion, and HTML
+document generation independently of the Android runtime.
+
+The local JVM test suite also includes integration tests that verify
+the interaction between mathematical engine components.
 
 Execute the complete debug unit test suite:
 
@@ -233,12 +237,37 @@ Instrumented tests are located under:
 app/src/androidTest/
 ```
 
-These tests execute within an Android environment and require
-a running emulator or connected physical device.
+These tests use AndroidJUnitRunner and Espresso to verify
+application workflows within an Android environment.
+
+The instrumented test suite includes:
+
+- `MainActivityTest`: equation selection and activity navigation.
+- `SolverActivityTest`: coefficient field configuration, solution
+  presentation, input validation, reset behavior, and back navigation.
+
+Execute the complete instrumented test suite:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
 ```
+
+Execute an individual instrumented test class:
+
+```bash
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.alejandropenaloza.difek.MainActivityTest
+```
+
+Instrumented tests require a running emulator or connected
+physical Android device.
+
+The generated HTML test report is located at:
+
+```text
+app/build/reports/androidTests/connected/debug/index.html
+```
+
+Generated test reports are excluded from version control.
 
 #### Manual Testing
 
@@ -255,6 +284,12 @@ Verification includes:
 - Reset functionality.
 - Virtual keyboard behavior.
 - Automatic solution scrolling.
+- Offline mathematical rendering.
+- Repeated calculations and solution presentation.
+
+Manual verification complements automated instrumented testing,
+particularly for visual mathematical typesetting, keyboard behavior,
+and automatic solution scrolling.
 
 
 ### Static Analysis
@@ -288,6 +323,41 @@ Non-blocking warnings may be deferred when their resolution
 does not affect current application functionality.
 
 Generated reports are excluded from version control.
+
+### Final Regression Verification
+
+Before merging a development increment or publishing an application
+release, perform the complete automated verification sequence.
+
+From the `android/` directory, execute:
+
+```bash
+./gradlew clean build
+./gradlew connectedDebugAndroidTest
+```
+
+The first command performs a clean build, including compilation,
+local JVM testing, static analysis, and application assembly.
+
+The second command executes the instrumented Android test suite
+and requires a running emulator or connected physical device.
+
+The verification procedure should satisfy the following criteria:
+
+- Successful application compilation and assembly.
+- All local JVM tests pass.
+- All instrumented Android tests pass.
+- Android Lint reports no errors.
+- Remaining Lint warnings are reviewed and documented.
+- Manual regression verification is successful.
+- Continuous integration checks pass before merging.
+
+Non-blocking static analysis warnings may be deferred to future
+maintenance when they do not compromise application functionality.
+
+Manual verification remains necessary for behaviors not explicitly
+covered by automated tests, including actual mathematical typesetting,
+offline rendering, and automatic solution scrolling.
 
 
 ### Continuous Integration
@@ -413,13 +483,15 @@ this documentation.
 
 Dependency upgrades should be followed by:
 
-1. Local unit testing.
-2. Static analysis.
-3. Application build verification.
-4. Manual application verification where applicable.
-5. Continuous integration verification.
+1. Local JVM testing.
+2. Instrumented Android testing.
+3. Static analysis.
+4. Application build verification.
+5. Manual application verification where applicable.
+6. Continuous integration verification.
 
-The complete dependency configuration can be inspected using:
+The complete verification sequence is described in the
+[Final Regression Verification](#final-regression-verification) section.
 
 ```bash
 ./gradlew :app:dependencies
