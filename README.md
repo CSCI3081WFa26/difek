@@ -272,6 +272,13 @@ using GitHub Actions.
 
 
 -----------------------------------------------------------------------------------------------------
+
 ## Development Status
 
-`difek` is under active development toward its initial stable release (v1.0.0).
+The initial implementation of `difek` is complete and has
+successfully passed automated testing, static analysis, and
+manual regression verification.
+
+(Version 1.0.0) includes three differential equation solvers,
+offline mathematical typesetting, input validation, and
+automated Android UI testing.
