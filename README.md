@@ -24,6 +24,24 @@ Developed as part of the CSCI 3081W — Program Design and Development course at
 - Custom application branding, splash screen, and dark Material Design interface.
 
 
+## Screenshots
+
+### Application overview
+
+<p align="center">
+  <img src="docs/screenshots/splash.png" width="30%" alt="Application splash screen">
+  <img src="docs/screenshots/home.png" width="30%" alt="Application home screen">
+  <img src="docs/screenshots/second_order_ode_solver.png" width="30%" alt="Second-order ODE solver">
+</p>
+
+### Mathematical solutions and input validation
+
+<p align="center">
+  <img src="docs/screenshots/second_order_ode_solution_ex.png" width="40%" alt="Typeset second-order ODE solution">
+  <img src="docs/screenshots/invalid_coefficient.png" width="40%" alt="Invalid coefficient validation">
+</p>
+
+
 ## Technology Stack
 
 - Language: Kotlin
@@ -91,6 +109,10 @@ difek/
 │   │   │   │           ├── MathRendererTest.kt
 │   │   │   │           └── SolutionHTMLBuilderTest.kt
 │   │   │   └── androidTest/
+│   │   │       └── java/com/alejandropenaloza/difek/
+│   │   │           ├── ui/
+│   │   │           │   └── SolverActivityTest.kt
+│   │   │           └── MainActivityTest.kt
 │   │   └── build.gradle.kts
 │   ├── gradle/
 │   ├── build.gradle.kts
@@ -98,10 +120,16 @@ difek/
 │   ├── gradlew
 │   └── gradlew.bat
 ├── docs/
+│   ├── screenshots/
+│   │   ├── splash.png
+│   │   ├── home.png
+│   │   ├── second_order_ode_solver.png
+│   │   ├── second_order_ode_solution_ex.png
+│   │   └── invalid_coefficient.png
 │   ├── difek_logo.png
 │   ├── math_engine.md
 │   ├── architecture.md
-│   └── development-environment.md
+│   └── development_env.md
 ├── .gitignore
 └── README.md
 ```
@@ -114,15 +142,16 @@ and omits some generated Android resources and configuration files.
 
 - `.github/workflows/` — Continuous integration configuration.
 - `android/` — Native Android application and Gradle build configuration.
-- `assets/` — Locally bundled KaTeX library, fonts, and licensing configuration.
-- `model/` — Shared mathematical data models.
-- `solver/` — Differential equation solving algorithms and common solver interface.
-- `ui/` — Android solver interface and user interaction.
-- `util/` — Input validation, mathematical formatting, and rendering utilities.
-- `res/` — Android layouts, themes, icons, and other resources.
-- `test/` — Local JVM unit tests.
-- `androidTest/` — Android instrumented tests.
-- `docs/` — Technical documentation and project branding.
+- `android/app/src/main/assets/` — Locally bundled KaTeX library, fonts, and licensing configuration.
+- `android/app/src/java/com/alejandropenaloza/difek/model/` — Shared mathematical data models.
+- `android/app/src/java/com/alejandropenaloza/difek/solver/` — Differential equation solving algorithms and common solver interface.
+- `android/app/src/main/java/com/alejandropenaloza/difek/ui/` — Android solver interface and user interaction.
+- `android/app/src/main/java/com/alejandropenaloza/difek/util/` — Input validation, mathematical formatting, and rendering utilities.
+- `android/app/src/main/res/` — Android layouts, themes, icons, and other resources.
+- `android/app/src/test/` — Local JVM unit tests.
+- `android/app/src/androidTest/` — Automated instrumented Android UI tests using Espresso.
+- `docs/` — Project architecture, mathematical engine, development environment, and documentation assets.
+- `docs/screenshots/` — Application screenshots demosntrating functionality and visual presentation.
 
 
 ## Application Architecture

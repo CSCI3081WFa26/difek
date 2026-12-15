@@ -254,6 +254,23 @@ These restrictions and lifecycle operations limit unnecessary WebView
 capabilities and support appropriate resource management.
 
 
+### Event-Driven Solution Presentation
+
+Mathematical solutions are rendered asynchronously within the WebView.
+
+Automatic scrolling is triggered through the `WebViewClient.onPageFinished()`
+callback rather than immediately after requesting HTML rendering.
+
+This approach coordinates solution presentation with the WebView page-loading
+lifecycle and avoids introducing arbitrary execution delays.
+
+The callback checks the WebView visibility and excludes blank pages to
+prevent automatic downward scrolling when the solver interface is reset.
+
+Reset operations independently restore the interface to its initial state
+and scroll back to the coefficient input fields.
+
+
 ### Rendering Design Trade-offs
 
 `MathRenderer` uses regular expressions and controlled mathematical
@@ -277,6 +294,7 @@ The separation of mathematical computation, validation, formatting,
 and document generation from the Android runtime allows these
 components to be tested using local JVM tests.
 
+
 ### Mathematical Engine Integration Testing
 
 The mathematical engine includes local JVM integration tests that verify
@@ -289,6 +307,7 @@ types.
 
 These tests complement individual component unit tests without requiring
 an Android device or emulator.
+
 
 ### Rendering Utility Testing
 
@@ -305,14 +324,29 @@ and rendering fallback configuration.
 These tests verify the generated representations and documents
 without requiring an Android WebView.
 
+
 ### Android Interface Testing
 
 Android-specific user interface behavior is tested separately from
 the mathematical engine and rendering utilities.
 
-Manual emulator testing verifies equation selection, coefficient
-input, validation feedback, solution presentation, scrolling,
-and reset behavior.
+Automated instrumented tests are implemented using Espresso and
+AndroidJUnitRunner.
+
+The instrumented test suite includes:
+
+- `MainActivityTest`: verifies equation selection and navigation
+  to the corresponding solver interface.
+- `SolverActivityTest`: verifies equation-specific coefficient fields,
+  solution presentation, input validation, reset behavior, and
+  navigation back to the home screen.
+
+These tests exercise application workflows through the Android
+user interface and require a running emulator or connected Android device.
+
+Manual emulator testing complements automated testing by verifying
+visual presentation, actual mathematical typesetting, keyboard behavior,
+and automatic scrolling.
 
 Offline mathematical rendering has also been verified manually
 with network connectivity disabled.

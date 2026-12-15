@@ -268,9 +268,8 @@ class SolverActivity : AppCompatActivity() {
         try {
             val solution = solver.solve(coefficients)
 
-            displaySolution(solution)
             hideKeyboard()
-            scrollToSolution()
+            displaySolution(solution)
 
         } catch (exception: IllegalArgumentException) {
             val message = exception.message
@@ -485,6 +484,20 @@ class SolverActivity : AppCompatActivity() {
                 request: WebResourceRequest
             ): Boolean {
                 return true
+            }
+
+            override fun onPageFinished(
+                view: WebView,
+                url: String?
+            ) {
+                super.onPageFinished(view, url)
+
+                if (
+                    view.visibility == View.VISIBLE &&
+                    url != "about:blank"
+                ) {
+                    scrollToSolution()
+                }
             }
         }
 
